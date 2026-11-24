@@ -55,7 +55,7 @@ export default function Navbar(props){
 
         <div className={`form-check form-switch mx-5 text-${props.mode==='light'?'dark':'light'}`}>
   <input className="form-check-input" onChange={props.togelMode} type="checkbox" role="switch" id="switchCheckDefault"/>
-  <label className="form-check-label" htmlFor="switchCheckDefault">hi</label>
+  <label className="form-check-label" htmlFor="switchCheckDefault">{props.Text}</label>
 </div>
       </form>
     </div>
