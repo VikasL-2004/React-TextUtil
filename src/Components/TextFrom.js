@@ -1,150 +1,305 @@
 
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 
 export default function TextFrom(props) {
+
+  // State to store the text entered by the user
+  const [text, setText] = useState('');
+
+  // Stores the original text before conversion
+  const [originalText, setOriginalText] = useState('');
+
+  // Stores text displayed in Preview
+  const [previewText, setPreviewText] = useState('');
+
+
+  // Convert text into UPPERCASE
   const handelUpClick = () => {
-    let newText = text.toUpperCase();
-    console.log("UpperCase");
-    setText(newText);
-    props.showAlert("Text is converted to UpperCase", "success");
-  }
-
-  const handelLowClick = () => {
-    let newText = text.toLowerCase();
-    console.log("LowerCase");
-    setText(newText);
-    props.showAlert("Text is converted to LowerCase", "success");
-  }
-
-  const handelOrg = () => {
-    console.log("Original");
-    setText(originalText);
-    props.showAlert("Text is converted to Original", "success");
-  }
-
-  const handelClear = () => {
-    let newText = '';
-    console.log("Clear ");
-    setText(newText);
-    props.showAlert("Text is cleared", "success");
-  }
-
-  const Enter = (e) => {
-    setText(e.target.value);
-    console.log("User Entering Text");
-    setOriginalText(e.target.value);
-  }
-
-  const Privew = () => {
-    setPreviewText(text);
 
     if (text.trim().length === 0) {
-      props.showAlert("Please enter your text before preview.", "danger");
-    } else {
-      console.log("Text is previewed");
-      props.showAlert("Text is previewed", "success");
+      props.showAlert('Please enter some text first', 'warning');
+      return;
     }
-  }
 
-  const pRemove = () => {
+    setText(text.toUpperCase());
+
+    props.showAlert('Text is converted to UpperCase', 'success');
+  };
+
+
+  // Convert text into lowercase
+  const handelLowClick = () => {
+
+    if (text.trim().length === 0) {
+      props.showAlert('Please enter some text first', 'warning');
+      return;
+    }
+
+    setText(text.toLowerCase());
+
+    props.showAlert('Text is converted to LowerCase', 'success');
+  };
+
+
+  // Restore the original user-entered text
+  const handelOrg = () => {
+
+    if (originalText.trim().length === 0) {
+      props.showAlert('No original text available', 'warning');
+      return;
+    }
+
+    setText(originalText);
+
+    props.showAlert('Original text is restored', 'success');
+  };
+
+
+  // Clear textarea, original text and preview
+  const handelClear = () => {
+
+    setText('');
+    setOriginalText('');
     setPreviewText('');
-  }
 
-  const [text, setText] = useState('');
-  const [originalText, setOriginalText] = useState('');
-  const [previewText, setPreviewText] = useState('');
+    props.showAlert('Text is cleared', 'success');
+  };
+
+
+  // Update text whenever user types
+  const Enter = (e) => {
+
+    const newText = e.target.value;
+
+    setText(newText);
+
+    // Save the latest manually entered text
+    // This value will not change during uppercase/lowercase conversion
+    setOriginalText(newText);
+  };
+
+
+  // Preview the current text
+  const Privew = () => {
+
+    if (text.trim().length === 0) {
+
+      props.showAlert(
+        'Please enter your text before preview.',
+        'danger'
+      );
+
+      return;
+    }
+
+    setPreviewText(text);
+
+    props.showAlert('Text is previewed', 'success');
+  };
+
+
+  // Remove preview text
+  const pRemove = () => {
+
+    setPreviewText('');
+
+    props.showAlert('Preview removed', 'success');
+  };
+
+
+  // Calculate total words
+  const wordCount = text.trim() === ''
+    ? 0
+    : text.trim().split(/\s+/).length;
+
+
+  // Estimate reading time (200 words per minute)
+  const readingTime = wordCount * 0.3;
+
 
   return (
     <>
-      <h3 style={{
-        textAlign: 'center',
-        color: props.mode === 'dark' ? 'rgb(161 166 166)' : 'dark'
-      }}>
+
+      {/* Heading */}
+      <h3
+        style={{
+          textAlign: 'center',
+          color: props.mode === 'dark'
+            ? 'rgb(161 166 166)'
+            : '#212529'
+        }}
+      >
         {props.heading}
       </h3>
 
-      <div className="form-field" style={{ marginTop: '20px', alignItems: 'center' }}>
+
+      {/* Textarea */}
+      <div
+        className="form-field"
+        style={{
+          marginTop: '20px',
+          alignItems: 'center'
+        }}
+      >
+
         <textarea
           className="form-control"
           id="exampleFormControlTextarea2"
           value={text}
           rows="8"
           placeholder="Enter your text here..."
+
           style={{
             width: '100%',
-            backgroundColor: props.mode === 'dark' ? 'rgb(161 166 166)' : 'white',
-            color: props.mode === 'dark' ? 'white' : 'black'
+            backgroundColor: props.mode === 'dark'
+              ? '#495057'
+              : 'white',
+
+            color: props.mode === 'dark'
+              ? 'white'
+              : 'black'
           }}
+
           onChange={Enter}
         />
+
       </div>
 
-      <div className="btn my-2" style={{
-        width: '100%',
-        display: 'flex',
-        height: '100px',
-        alignItems: 'center',
-        backgroundColor: 'darkgray',
-        borderRadius: '30px'
-      }}>
-        <div className="btn-group" style={{
+
+      {/* Text operation buttons */}
+      <div
+        className="my-2"
+        style={{
           width: '100%',
           display: 'flex',
-          justifyContent: 'space-around'
-        }}>
-          <button type="button" className="btn-solid theme-primary mx-2"
-            style={{ borderRadius: '20px', backgroundColor: '#65705a9f', color: 'white', height: '50px' }}
-            onClick={handelUpClick}>Upper Case</button>
+          minHeight: '100px',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: props.mode === 'dark'
+            ? '#495057'
+            : 'darkgray',
+          borderRadius: '20px',
+          flexWrap: 'wrap',
+          gap: '10px',
+          padding: '15px'
+        }}
+      >
 
-          <button type="button" className="btn-solid theme-secondary mx-2"
-            style={{ borderRadius: '20px', backgroundColor: '#65705a9f', color: 'white', height: '50px' }}
-            onClick={handelLowClick}>Lower Case</button>
+        {/* Uppercase button */}
+        <button
+          type="button"
+          className="btn btn-success"
+          onClick={handelUpClick}
+        >
+          Upper Case
+        </button>
 
-          <button type="button" className="btn-outline theme-primary mx-2"
-            style={{ borderRadius: '20px', backgroundColor: '#65705a9f', color: 'white', height: '50px' }}
-            onClick={handelOrg}>Original</button>
 
-          <button type="button" className="btn-outline theme-secondary mx-2"
-            style={{ borderRadius: '20px', backgroundColor: '#65705a9f', color: 'white', height: '50px' }}
-            onClick={handelClear}>clear</button>
+        {/* Lowercase button */}
+        <button
+          type="button"
+          className="btn btn-success"
+          onClick={handelLowClick}
+        >
+          Lower Case
+        </button>
 
-          <button type="button" className="btn-outline theme-secondary mx-2"
-            style={{ borderRadius: '20px', backgroundColor: '#65705a9f', color: 'white', height: '50px' }}
-            onClick={Privew}>Preview</button>
-        </div>
+
+        {/* Original text button */}
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={handelOrg}
+        >
+          Original
+        </button>
+
+
+        {/* Clear button */}
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={handelClear}
+        >
+          Clear
+        </button>
+
+
+        {/* Preview button */}
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={Privew}
+        >
+          Preview
+        </button>
+
       </div>
 
-      <div className="info my-2">
+
+      {/* Text summary */}
+      <div
+        className="info my-3"
+        style={{
+          color: props.mode === 'dark' ? 'white' : 'black'
+        }}
+      >
+
         <h4>Your Text Summary Is Here</h4>
 
         <p>
-          {text.length} Characters, {text.trim() === '' ? 0 : text.trim().split(/\s+/).length} Words
+          {text.length} Characters, {wordCount} Words
         </p>
 
         <p>
-          Time You Like get to read The Text: {(text.trim() === '' ? 0 : text.trim().split(/\s+/).length * 0.08)} Seconds
+          Estimated Reading Time: {readingTime.toFixed(2)} Seconds
         </p>
 
-        <span>
+
+        {/* Preview section */}
+        <div>
+
           <h2>Preview Of Your Text</h2>
 
-          <div className="privew my-2">
-            {previewText}
+          <div
+            className="preview my-2 p-3"
+            style={{
+              minHeight: '80px',
+              border: '1px solid gray',
+              borderRadius: '10px',
 
-            <button className="privewRemove"
-              style={{
-                borderRadius: '20px',
-                backgroundColor: '#65705a9f',
-                color: 'white',
-                height: '50px',
-                width: '100px'
-              }}
-              onClick={pRemove}>
-              Remove Preview
-            </button>
+              backgroundColor: props.mode === 'dark'
+                ? '#353e3e'
+                : '#f8f9fa',
+
+              color: props.mode === 'dark'
+                ? 'white'
+                : 'black',
+
+              whiteSpace: 'pre-wrap'
+            }}
+          >
+
+            {/* Display preview text */}
+            {previewText || 'Nothing to preview yet.'}
+
           </div>
-        </span>
+
+
+          {/* Remove preview button */}
+          <button
+            type="button"
+            className="btn btn-secondary my-2"
+            onClick={pRemove}
+            disabled={!previewText}
+          >
+            Remove Preview
+          </button>
+
+        </div>
+
       </div>
+
     </>
-  )
+  );
 }

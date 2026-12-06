@@ -1,122 +1,170 @@
 
-import React from 'react'
-import PropTypes from 'prop-types'
-// import { useState } from 'react'
+// Import React Router Link for navigation
+import { Link } from 'react-router-dom';
+
+// Import React and PropTypes
+import React from 'react';
+import PropTypes from 'prop-types';
 
 export default function Navbar(props) {
 
-// {
-//   const [mode, setMode] = useState({
-//   backgroundColor: 'Black',
-//   color: 'White'
-// })
-// const[btnText , setBtnText] = useState('Enable Light Mode');
-
-//   const ModeChange = () => {
-//   if (mode.color === "White") {
-//     setMode({
-//       backgroundColor: 'White',
-//       color: 'Black'
-//     });
-//     setBtnText('Enable Dark Mode');
-//     console.log("hi");
-//   } else {
-//     setMode({
-//       backgroundColor: 'Black',
-//       color: 'White'
-//     });
-//     setBtnText('Enable Light Mode');
-//     console.log("hello");
-//   }
-// }}
-
   return (
-    <nav className={`navbar navbar-expand-lg ${props.mode === 'dark' ? 'bg-dark navbar-dark' : 'bg-light navbar-light'}`}>
-      <div className="container-fluid">
-        <a className="navbar-brand" href="/">{props.bran}</a>
 
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    // Navbar background changes according to light/dark mode
+    <nav
+      className={`navbar navbar-expand-lg ${
+        props.mode === 'dark'
+          ? 'bg-dark navbar-dark'
+          : 'bg-light navbar-light'
+      }`}
+    >
+
+      <div className="container-fluid">
+
+        {/* Brand name */}
+        <Link className="navbar-brand" to="/">
+          {props.bran}
+        </Link>
+
+        {/* Mobile navbar toggle button */}
+        <button
+          className="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        <div className="collapse navbar-collapse" id="navbarSupportedContent">
+        {/* Navbar menu */}
+        <div
+          className="collapse navbar-collapse"
+          id="navbarSupportedContent"
+        >
+
           <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+
+            {/* Home link */}
             <li className="nav-item">
-              <a className="nav-link active" aria-current="page" href="/">{props.ome}</a>
+              <Link className="nav-link" to="/">
+                {props.ome}
+              </Link>
             </li>
+
+            {/* About link */}
             <li className="nav-item">
-              <a className="nav-link" href="/">{props.lick}</a>
+              <Link className="nav-link" to="/about">
+                {props.lick}
+              </Link>
             </li>
-            <li className="nav-item">
-              <a className="nav-link active" aria-current="page" href="/">About</a>
-            </li>
+
           </ul>
 
-          <form className="d-flex" role="search" onSubmit={(e) => {
-            e.preventDefault();
-            props.changeColor();
-          }}>
+          {/* Color changer form */}
+          <form
+            className="d-flex align-items-center"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              props.changeColor();
+            }}
+          >
 
-            <div className="combobox-control" data-bs-toggle="combobox"
-              data-bs-name="tags" data-bs-multiple="true" data-bs-allow-custom="true">
+            {/* Background color input */}
+            <input
+              className="form-control"
+              id="editableTags"
+              placeholder="Enter Color"
+              value={props.userColor}
+              onChange={(e) => props.setUserColor(e.target.value)}
 
-              <input
-                className="form-ghost combobox-input"
-                id="editableTags"
-                placeholder="Enter Color"
-                style={{
-                  border: '1px solid #ced4da',
-                  borderRadius: '4px',
-                  width: '100px',
-                  fontSize: '14px',
-                  backgroundColor: props.mode === 'dark' ? 'rgb(161 166 166)' : 'white'
-                }}
-                value={props.userColor}
-                onChange={(e) => props.setUserColor(e.target.value)}
-              />
+              style={{
+                border: '1px solid #ced4da',
+                borderRadius: '4px',
+                width: '110px',
+                fontSize: '14px',
 
-            </div>
+                backgroundColor:
+                  props.mode === 'dark'
+                    ? 'rgb(161 166 166)'
+                    : 'white',
 
-            <button type="submit" className="btn btn-outline-success mx-2">
+                color: 'black'
+              }}
+            />
+
+            {/* Apply custom background color */}
+            <button
+              type="submit"
+              className="btn btn-outline-success mx-2"
+            >
               Apply
             </button>
 
-            <div className={`form-check form-switch mx-5 text-${props.mode === 'light' ? 'dark' : 'light'}`}>
+            {/* Dark/light mode switch */}
+            <div
+              className={`form-check form-switch mx-3 text-${
+                props.mode === 'light' ? 'dark' : 'light'
+              }`}
+            >
+
               <input
                 className="form-check-input"
-                onChange={props.togelMode}
                 type="checkbox"
                 role="switch"
                 id="switchCheckDefault"
+
+                checked={props.mode === 'dark'}
+                onChange={props.togelMode}
               />
-              <label className="form-check-label" htmlFor="switchCheckDefault">
+
+              <label
+                className="form-check-label"
+                htmlFor="switchCheckDefault"
+              >
                 {props.Text}
               </label>
+
             </div>
 
           </form>
+
         </div>
       </div>
     </nav>
   );
-
 }
 
+
+// Define expected prop types
 Navbar.propTypes = {
-  ome: PropTypes.string.isRequired,
-  lick: PropTypes.string.isRequired,
-  bran: PropTypes.string.isRequired,
+
+  ome: PropTypes.string,
+  lick: PropTypes.string,
+  bran: PropTypes.string,
+
   userColor: PropTypes.string,
   setUserColor: PropTypes.func,
   changeColor: PropTypes.func,
+
   togelMode: PropTypes.func,
   mode: PropTypes.string,
   Text: PropTypes.string
-}
 
+};
+
+
+// Default prop values
 Navbar.defaultProps = {
+
   ome: 'Home',
   lick: 'About',
   bran: 'TextUtil',
-}
+  mode: 'light',
+  Text: 'Light',
+  userColor: ''
 
+};

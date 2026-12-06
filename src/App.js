@@ -1,60 +1,92 @@
 
 import './App.css';
+import React, { useState } from 'react';
+
 import Alert from './Components/Alert';
-// import About from './Components/About';
+import About from './Components/About';
 import Navbar from './Components/Navbar';
 import TextFrom from './Components/TextFrom';
-import React, { useState } from 'react'
+
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route
+} from "react-router-dom";
 
 function App() {
+
+  // State for dark and light mode
   const [mode, setMode] = useState("light");
   const [Text, setText] = useState("Light");
-  const [alert, setalert] = useState(null);
+
+  // State for alert messages
+  const [alert, setAlert] = useState(null);
+
+  // State for custom background color
   const [userColor, setUserColor] = useState("");
 
+  // Function to toggle dark and light mode
   const togelMode = () => {
+
     if (mode === 'light') {
+
       setMode('dark');
+
       document.body.style.backgroundColor = '#353e3e76';
       document.body.style.color = "white";
+
       setText("Dark");
+
       showAlert("Hi, Dark mode is on", "success");
 
     } else {
+
       setMode('light');
+
       document.body.style.backgroundColor = "white";
-      document.body.style.color = "Black";
+      document.body.style.color = "black";
+
       setText("Light");
+
       showAlert("Hi, Light mode is on", "success");
     }
-  }
+  };
 
   // Function to change background color
   const changeColor = () => {
+
     const color = userColor.trim();
 
-    if (CSS.supports("background-color", color) && color !== "") {
+    if (color !== "" && CSS.supports("background-color", color)) {
+
       document.body.style.backgroundColor = color;
+
       showAlert("Background color changed successfully!", "success");
+
     } else {
+
       showAlert("Invalid color entered!", "danger");
     }
-  }
+  };
 
-  // Function to show alert
+  // Function to display alert
   const showAlert = (message, type) => {
-    setalert({
+
+    setAlert({
       message: message,
-      type: type,
+      type: type
     });
 
+    // Automatically hide alert after 2 seconds
     setTimeout(() => {
-      setalert(null);
+      setAlert(null);
     }, 2000);
-  }
+  };
 
   return (
-    <>
+    <Router>
+
+      {/* Navigation bar */}
       <Navbar
         ome="Home"
         lick="About"
@@ -67,21 +99,21 @@ function App() {
         changeColor={changeColor}
       />
 
-      {/*<Alert notification="This website was created only for learning experiments. Please consider it a React learning project." />*/}
-
+      {/* Alert component */}
       <Alert alert={alert} />
 
-      <div className="container">
-        <TextFrom
-          heading="Text enter here"
-          mode={mode}
-          alert={alert}
-          showAlert={showAlert}
-        />
-      </div>
+      {/* Application routes */}
+      <Routes>
 
-      {/* <About /> */}
-    </>
+        {/* Home page */}
+        <Route  path="/"  exact element={<TextFrom  heading="Text enter here"  mode={mode}  showAlert={showAlert} /> } />
+
+        {/* About page */}
+        <Route  path="/about"  element={<About />}  />  
+        
+      </Routes>
+
+    </Router>
   );
 }
 
