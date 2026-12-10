@@ -1,6 +1,5 @@
-
 import './App.css';
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 
 import Alert from './Components/Alert';
 import About from './Components/About';
@@ -8,106 +7,108 @@ import Navbar from './Components/Navbar';
 import TextFrom from './Components/TextFrom';
 import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 
+const DARK_BG = '#353e3e76';
+const LIGHT_BG = 'white';
+
 function App() {
-
-  // State for dark and light mode
-  const [mode, setMode] = useState("light");
-  const [Text, setText] = useState("Light");
-
-  // State for alert messages
+  const [mode, setMode] = useState('light');
+  const [modeLabel, setModeLabel] = useState('Light');
   const [alert, setAlert] = useState(null);
+  const [userColor, setUserColor] = useState('');
 
-  // State for custom background color
-  const [userColor, setUserColor] = useState("");
+  // Keeps the latest alert timer so quick clicks don't hide a new alert early
+  const timerRef = useRef(null);
 
-  // Function to toggle dark and light mode
-  const togelMode = () => {
-
-    if (mode === 'light') {
-
-      setMode('dark');
-
-      document.body.style.backgroundColor = '#353e3e76';
-      document.body.style.color = "white";
-
-      setText("Dark");
-
-      showAlert("Hi, Dark mode is on", "success");
-
-    } else {
-
-      setMode('light');
-
-      document.body.style.backgroundColor = "white";
-      document.body.style.color = "black";
-
-      setText("Light");
-
-      showAlert("Hi, Light mode is on", "success");
-    }
-  };
-
-  // Function to change background color
-  const changeColor = () => {
-
-    const color = userColor.trim();
-
-    if (color !== "" && CSS.supports("background-color", color)) {
-
-      document.body.style.backgroundColor = color;
-
-      showAlert("Background color changed successfully!", "success");
-
-    } else {
-
-      showAlert("Invalid color entered!", "danger");
-    }
-  };
-
-  // Function to display alert
   const showAlert = (message, type) => {
+    clearTimeout(timerRef.current);
+    setAlert({ message, type });
+    timerRef.current = setTimeout(() => setAlert(null), 2000);
+  };
 
-    setAlert({
-      message: message,
-      type: type
-    });
+  const toggleMode = () => {
+    if (mode === 'light') {
+      setMode('dark');
+      document.body.style.backgroundColor = DARK_BG;
+      document.body.style.color = 'white';
+      setModeLabel('Dark');
+      showAlert('Hi, Dark mode is on', 'success');
+    } else {
+      setMode('light');
+      document.body.style.backgroundColor = LIGHT_BG;
+      document.body.style.color = 'black';
+      setModeLabel('Light');
+      showAlert('Hi, Light mode is on', 'success');
+    }
+  };
 
-    // Automatically hide alert after 2 seconds
-    setTimeout(() => {
-      setAlert(null);
-    }, 2000);
+  // Apply any valid CSS color (typed or picked from a preset swatch)
+  const applyColor = (value) => {
+    const color = (value || '').trim();
+
+    if (color !== '' && CSS.supports('background-color', color)) {
+      document.body.style.backgroundColor = color;
+      setUserColor(color);
+      showAlert('Background color changed successfully!', 'success');
+    } else {
+      showAlert('Invalid color entered!', 'danger');
+    }
+  };
+
+  const changeColor = () => applyColor(userColor);
+
+  // Go back to the default background for the current mode
+  const resetColor = () => {
+    document.body.style.backgroundColor = mode === 'dark' ? DARK_BG : LIGHT_BG;
+    setUserColor('');
+    showAlert('Background color reset', 'success');
   };
 
   return (
     <Router>
-
-      {/* Navigation bar */}
       <Navbar
-        ome="Home"
-        lick="About"
-        bran="TextUtil"
+        home="Home"
+        aboutLabel="About"
+        brand="TextUtil"
         mode={mode}
-        Text={Text}
-        togelMode={togelMode}
+        modeLabel={modeLabel}
+        toggleMode={toggleMode}
         userColor={userColor}
         setUserColor={setUserColor}
         changeColor={changeColor}
+        applyColor={applyColor}
+        resetColor={resetColor}
       />
 
-      {/* Alert component */}
-      <Alert alert={alert} />
+      {/* Alert floats over the page, so showing it never moves the content */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '70px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 'min(92%, 500px)',
+          zIndex: 1080,
+          pointerEvents: 'none'
+        }}
+      >
+        <Alert alert={alert} />
+      </div>
 
-      {/* Application routes */}
-      <Routes>
-
-        {/* Home page */}
-        <Route  path="/"  exact element={<TextFrom  heading="Text enter here"  mode={mode}  showAlert={showAlert} /> } />
-
-        {/* About page */}
-        <Route  path="/about"  element={<About />}  />  
-        
-      </Routes>
-
+      <div className="container my-3">
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <TextFrom
+                heading="Text enter here"
+                mode={mode}
+                showAlert={showAlert}
+              />
+            }
+          />
+          <Route path="/about" element={<About mode={mode} />} />
+        </Routes>
+      </div>
     </Router>
   );
 }
